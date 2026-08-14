@@ -11,11 +11,14 @@ RUN pip install --no-cache-dir \
 
 # Install the remaining packages from the default PyPI index. The frozen ASR
 # model (ARTPARK-IISc/SraVaani-1.0) is used to compute ΔWER; jiwer computes WER.
+# sentencepiece is required by SraVaani's custom tokenizer (tokenizer.model).
 RUN pip install --no-cache-dir \
     jiwer \
     transformers \
+    sentencepiece \
     soundfile \
-    librosa
+    librosa \
+    numpy
 
 # Pre-download the frozen ASR model into the image so it doesn't need to
 # download at scoring runtime. This model MUST be identical for every
