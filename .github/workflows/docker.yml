@@ -23,3 +23,5 @@ jobs:
           context: .
           push: true
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/datathon-removal-scoring:latest
+          secrets: |
+            hf_token=${{ secrets.HF_TOKEN }}
