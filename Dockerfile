@@ -27,5 +27,5 @@ RUN pip install --no-cache-dir \
 # the model weights live in the image cache and no token is needed at runtime.
 RUN --mount=type=secret,id=hf_token \
     HF_TOKEN="$(cat /run/secrets/hf_token)" \
-    python -c "from transformers import pipeline; pipeline('automatic-speech-recognition', model='ARTPARK-IISc/SraVaani-1.0', trust_remote_code=True, device=-1)"
+    python -c "from transformers import AutoModel; AutoModel.from_pretrained('ARTPARK-IISc/SraVaani-1.0', trust_remote_code=True)"
 
