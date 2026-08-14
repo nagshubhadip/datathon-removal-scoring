@@ -5,11 +5,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Python packages for the frozen ASR model (ARTPARK-IISc/SraVaani-1.0)
-# used to compute ΔWER, plus jiwer for WER computation.
+# Install PyTorch (CPU-only build) from the PyTorch wheel index first.
+RUN pip install --no-cache-dir \
+    torch --index-url https://download.pytorch.org/whl/cpu
+
+# Install the remaining packages from the default PyPI index. The frozen ASR
+# model (ARTPARK-IISc/SraVaani-1.0) is used to compute ΔWER; jiwer computes WER.
 RUN pip install --no-cache-dir \
     jiwer \
-    torch --index-url https://download.pytorch.org/whl/cpu \
     transformers \
     soundfile \
     librosa
