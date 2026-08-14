@@ -1,15 +1,19 @@
 FROM python:3.12-slim
 
-# ffmpeg is needed by faster-whisper for audio decoding
+# ffmpeg is needed for audio decoding
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Python packages (no gcc needed — no C extensions)
+# Install Python packages for the frozen ASR model (ARTPARK-IISc/SraVaani-1.0)
+# used to compute ΔWER, plus jiwer for WER computation.
 RUN pip install --no-cache-dir \
     jiwer \
-    faster-whisper
+    torch --index-url https://download.pytorch.org/whl/cpu \
+    transformers \
+    soundfile \
+    librosa
 
-# Pre-download the Whisper small model into the image
-# so it doesn't download at scoring runtime (~500 MB)
-RUN python -c "from faster_whisper import WhisperModel; WhisperModel('small', device='cpu', compute_type='int8')"
+# Pre-download the frozen ASR model into the image so it doesn't need to
+# download at scoring runtime.
+RUN python -c "from transformers import pipeline; pipeline('automatic-speech-recognition', model='ARTPARK-IISc/SraVaani-1.0', device=-1)"
