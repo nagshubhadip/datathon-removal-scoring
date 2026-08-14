@@ -18,5 +18,14 @@ RUN pip install --no-cache-dir \
     librosa
 
 # Pre-download the frozen ASR model into the image so it doesn't need to
-# download at scoring runtime.
-RUN python -c "from transformers import pipeline; pipeline('automatic-speech-recognition', model='ARTPARK-IISc/SraVaani-1.0', device=-1)"
+# download at scoring runtime. This model MUST be identical for every
+# submission to keep ΔWER comparable across teams.
+#
+# ARTPARK-IISc/SraVaani-1.0 is a GATED Hugging Face repo, so a token with
+# granted access is required to download it. The token is passed as a BuildKit
+# secret named "hf_token" (never baked into an image layer). Once downloaded,
+# the model weights live in the image cache and no token is needed at runtime.
+RUN --mount=type=secret,id=hf_token \
+    HF_TOKEN="$(cat /run/secrets/hf_token)" \
+    python -c "from transformers import pipeline; pipeline('automatic-speech-recognition', model='ARTPARK-IISc/SraVaani-1.0', device=-1)"
+
