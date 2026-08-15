@@ -9,8 +9,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN pip install --no-cache-dir \
     torch --index-url https://download.pytorch.org/whl/cpu
 
-# Install the remaining packages from the default PyPI index. The frozen ASR
-# model (ARTPARK-IISc/SraVaani-1.0) is used to compute ΔWER; jiwer computes WER.
+# Install the remaining packages from the default PyPI index. The mandated ASR
+# model (ARTPARK-IISc/SraVaani-1.0) is kept here ONLY for the hidden ASR audit
+# that re-transcribes a small random subset of enhanced audio to validate
+# submitted transcripts; jiwer computes WER for both ΔWER and the audit.
 # sentencepiece is required by SraVaani's custom tokenizer (tokenizer.model).
 RUN pip install --no-cache-dir \
     jiwer \
@@ -22,7 +24,7 @@ RUN pip install --no-cache-dir \
 
 # Pre-download the frozen ASR model into the image so it doesn't need to
 # download at scoring runtime. This model MUST be identical for every
-# submission to keep ΔWER comparable across teams.
+# submission to keep ΔWER and the audit comparable across teams.
 #
 # ARTPARK-IISc/SraVaani-1.0 is a GATED Hugging Face repo, so a token with
 # granted access is required to download it. The token is passed as a BuildKit
